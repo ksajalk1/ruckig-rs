@@ -35,7 +35,8 @@ This file tracks the status of all tasks across the implementation phases.
 
 ## Phase 4: The Solver (Polynomial)
 - [in_progress] T4.1: Higher-order profiles
-    - [ ] Implement `ACC0`, `ACC1`, `ACC0_ACC1` profiles.
+    - [ ] Implement `ACC0`, `ACC1`.
+    - [x] Implement `ACC0_ACC1` profiles.
     - [ ] Implement Newton-Raphson refinement.
 
 

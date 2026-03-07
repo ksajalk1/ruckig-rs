@@ -45,77 +45,44 @@ impl Calculator {
         profile.vf = self.vf;
         profile.af = self.af;
 
-        // Try UP direction
-        self.time_all_vel(
-            &mut profile,
-            self.limits.v_max,
-            -self.limits.v_max,
-            self.limits.a_max,
-            -self.limits.a_max,
-            self.limits.j_max,
-        );
-        if profile.check(&self.limits) {
-            let d = profile.duration();
-            if d < min_duration {
-                min_duration = d;
-                best_profile = Some(profile);
+        let mut try_profile = |p: &mut Profile, calculator: &dyn Fn(&mut Profile)| {
+            calculator(p);
+            if p.check(&self.limits) {
+                let d = p.duration();
+                if d < min_duration {
+                    min_duration = d;
+                    best_profile = Some(*p);
+                }
             }
-        }
+        };
 
-        self.time_all_none(
-            &mut profile,
-            self.limits.v_max,
-            -self.limits.v_max,
-            self.limits.a_max,
-            -self.limits.a_max,
-            self.limits.j_max,
-        );
-        if profile.check(&self.limits) {
-            let d = profile.duration();
-            if d < min_duration {
-                min_duration = d;
-                best_profile = Some(profile);
-            }
-        }
+        // Try UP direction
+        let v_max = self.limits.v_max;
+        let v_min = -self.limits.v_max;
+        let a_max = self.limits.a_max;
+        let a_min = -self.limits.a_max;
+        let j_max = self.limits.j_max;
+
+        try_profile(&mut profile, &|p| {
+            self.time_all_vel(p, v_max, v_min, a_max, a_min, j_max)
+        });
+        try_profile(&mut profile, &|p| {
+            self.time_all_none(p, v_max, v_min, a_max, a_min, j_max)
+        });
+        try_profile(&mut profile, &|p| {
+            self.time_acc0_acc1(p, v_max, v_min, a_max, a_min, j_max)
+        });
 
         // Try DOWN direction
-        let mut profile = Profile::default();
-        profile.p0 = self.p0;
-        profile.v0 = self.v0;
-        profile.a0 = self.a0;
-        profile.pf = self.pf;
-        profile.vf = self.vf;
-        profile.af = self.af;
-        self.time_all_vel(
-            &mut profile,
-            -self.limits.v_max,
-            self.limits.v_max,
-            -self.limits.a_max,
-            self.limits.a_max,
-            -self.limits.j_max,
-        );
-        if profile.check(&self.limits) {
-            let d = profile.duration();
-            if d < min_duration {
-                min_duration = d;
-                best_profile = Some(profile);
-            }
-        }
-
-        self.time_all_none(
-            &mut profile,
-            -self.limits.v_max,
-            self.limits.v_max,
-            -self.limits.a_max,
-            self.limits.a_max,
-            -self.limits.j_max,
-        );
-        if profile.check(&self.limits) {
-            let d = profile.duration();
-            if d < min_duration {
-                best_profile = Some(profile);
-            }
-        }
+        try_profile(&mut profile, &|p| {
+            self.time_all_vel(p, v_min, v_max, a_min, a_max, -j_max)
+        });
+        try_profile(&mut profile, &|p| {
+            self.time_all_none(p, v_min, v_max, a_min, a_max, -j_max)
+        });
+        try_profile(&mut profile, &|p| {
+            self.time_acc0_acc1(p, v_min, v_max, a_min, a_max, -j_max)
+        });
 
         best_profile
     }
@@ -130,8 +97,6 @@ impl Calculator {
         j_max: f64,
     ) {
         let pd = self.pf - self.p0;
-        let v0_v0 = self.v0 * self.v0;
-        let af_af = self.af * self.af;
         let j_max_sq = j_max * j_max;
 
         let t_acc0_sq = self.a0 * self.a0 / (2.0 * j_max_sq) + (v_max - self.v0) / j_max;
@@ -149,6 +114,7 @@ impl Calculator {
         profile.t[0] = t_acc0 - self.a0 / j_max;
         profile.t[1] = 0.0;
         profile.t[2] = t_acc0;
+        profile.t[3] = 0.0; // will be calculated below
         profile.t[4] = t_acc1;
         profile.t[5] = 0.0;
         profile.t[6] = t_acc1 + self.af / j_max;
@@ -164,7 +130,8 @@ impl Calculator {
         let a0_p3 = self.a0 * self.a0 * self.a0;
         let af_p3 = self.af * self.af * self.af;
         profile.t[3] = (af_p3 - a0_p3) / (3.0 * j_max_sq * v_max)
-            + (self.a0 * self.v0 - self.af * self.vf + (af_af * t_acc1 + v0_v0 * t_acc0) / 2.0)
+            + (self.a0 * self.v0 - self.af * self.vf
+                + (self.af * self.af * t_acc1 + self.v0 * self.v0 * t_acc0) / 2.0)
                 / (j_max * v_max)
             - (self.v0 / v_max + 1.0) * t_acc0
             - (self.vf / v_max + 1.0) * t_acc1
@@ -218,6 +185,86 @@ impl Calculator {
                 if profile.check(&self.limits) {
                     return;
                 }
+            }
+        }
+    }
+
+    fn time_acc0_acc1(
+        &self,
+        profile: &mut Profile,
+        _v_max: f64,
+        _v_min: f64,
+        a_max: f64,
+        a_min: f64,
+        j_max: f64,
+    ) {
+        let pd = self.pf - self.p0;
+        let a0_sq = self.a0 * self.a0;
+        let af_sq = self.af * self.af;
+        let a0_p3 = self.a0 * a0_sq;
+        let af_p3 = self.af * af_sq;
+        let a0_p4 = a0_sq * a0_sq;
+        let af_p4 = af_sq * af_sq;
+        let j_max_sq = j_max * j_max;
+
+        let h1_num = 3.0 * (af_p4 * a_max - a0_p4 * a_min)
+            + a_max
+                * a_min
+                * (8.0 * (a0_p3 - af_p3)
+                    + 3.0 * a_max * a_min * (a_max - a_min)
+                    + 6.0 * a_min * af_sq
+                    - 6.0 * a_max * a0_sq)
+            + 12.0
+                * j_max
+                * (a_max
+                    * a_min
+                    * ((a_max - 2.0 * self.a0) * self.v0 - (a_min - 2.0 * self.af) * self.vf)
+                    + a_min * a0_sq * self.v0
+                    - a_max * af_sq * self.vf);
+        let mut h1 = h1_num / (3.0 * (a_max - a_min) * j_max_sq)
+            + 4.0
+                * (a_max * self.vf * self.vf
+                    - a_min * self.v0 * self.v0
+                    - 2.0 * a_min * a_max * pd)
+                / (a_max - a_min);
+
+        if h1 >= 0.0 {
+            h1 = libm::sqrt(h1) / 2.0;
+            let h2 = a0_sq / (2.0 * a_max * j_max) + (a_min - 2.0 * a_max) / (2.0 * j_max)
+                - self.v0 / a_max;
+            let h3 = -af_sq / (2.0 * a_min * j_max) - (a_max - 2.0 * a_min) / (2.0 * j_max)
+                + self.vf / a_min;
+
+            let mut try_sol = |h1_val: f64| {
+                if h2 > h1_val / a_max && h3 > -h1_val / a_min {
+                    profile.t[0] = (-self.a0 + a_max) / j_max;
+                    profile.t[1] = h2 - h1_val / a_max;
+                    profile.t[2] = a_max / j_max;
+                    profile.t[3] = 0.0;
+                    profile.t[4] = -a_min / j_max;
+                    profile.t[5] = h3 + h1_val / a_min;
+                    profile.t[6] = profile.t[4] + self.af / j_max;
+
+                    profile.j[0] = j_max;
+                    profile.j[1] = 0.0;
+                    profile.j[2] = -j_max;
+                    profile.j[3] = 0.0;
+                    profile.j[4] = -j_max;
+                    profile.j[5] = 0.0;
+                    profile.j[6] = j_max;
+
+                    if profile.check(&self.limits) {
+                        return true;
+                    }
+                }
+                false
+            };
+
+            if try_sol(h1) {
+                return;
+            }
+            if try_sol(-h1) {
+                return;
             }
         }
     }
@@ -279,5 +326,31 @@ mod tests {
         assert!(profile.check(&limits));
         let final_state = profile.integrate(profile.duration());
         assert!(libm::fabs(final_state.p - 0.1) < 1e-7);
+    }
+
+    #[test]
+    fn test_calculator_accel_limited() {
+        let initial = KinematicState {
+            p: 0.0,
+            v: 0.0,
+            a: 0.0,
+        };
+        let target = KinematicState {
+            p: 100.0,
+            v: 0.0,
+            a: 0.0,
+        };
+        let limits = KinematicLimits {
+            v_max: 100.0,
+            a_max: 2.0,
+            j_max: 10.0,
+        };
+
+        let calc = Calculator::new(&initial, &target, &limits);
+        let profile = calc.calculate().expect("Should find a profile");
+
+        assert!(profile.check(&limits));
+        let final_state = profile.integrate(profile.duration());
+        assert!(libm::fabs(final_state.p - 100.0) < 1e-7);
     }
 }
