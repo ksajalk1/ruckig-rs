@@ -12,8 +12,8 @@ Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environmen
 
 ## Active Phase
 **Phase 4: The Solver (Polynomial)**
-- Current Task: Higher-order profiles (T4.1) - Implementing ACC0, ACC1.
-- Completed Tasks: Phase 1 (Foundation), Phase 2 (Braking), Phase 3 (Analytical Solver), ACC0_ACC1 (T4.1 partial).
+- Current Task: Newton-Raphson refinement (T4.1 partial).
+- Completed Tasks: Phase 1 (Foundation), Phase 2 (Braking), Phase 3 (Analytical Solver), Higher-order profiles (T4.1 partial: ACC0, ACC1, ACC0_ACC1).
 
 ## Architecture Highlights
 - `f64` for precision.
