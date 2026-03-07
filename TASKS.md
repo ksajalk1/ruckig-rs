@@ -37,12 +37,13 @@ This file tracks the status of all tasks across the implementation phases.
 - [x] T4.1: Higher-order profiles
     - [x] Implement `ACC0`, `ACC1`.
     - [x] Implement `ACC0_ACC1` profiles.
-    - [in_progress] Implement Newton-Raphson refinement.
-
+    - [x] Implement Newton-Raphson refinement.
 
 ## Phase 5: Integration & API
-- [ ] T5.1: Top-level API
+- [in_progress] T5.1: Top-level API
+    - [ ] Implement `Ruckig` struct.
     - [ ] Implement `calculate`.
     - [ ] Implement `update` (state evaluation).
+
 - [ ] T5.2: Hardware Simulation / Testing
     - [ ] Add rigorous 1-DOF test suite.

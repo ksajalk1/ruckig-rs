@@ -241,6 +241,79 @@ fn solve_resolvent(x: &mut [f64; 3], mut a: f64, b: f64, c: f64) -> i32 {
     }
 }
 
+/// Evaluate a polynomial of order N-1 at x using Horner's method.
+pub fn poly_eval(p: &[f64], x: f64) -> f64 {
+    let mut val = 0.0;
+    for &coeff in p.iter() {
+        val = val * x + coeff;
+    }
+    val
+}
+
+/// Safe Newton-Raphson Method with bisection fallback.
+/// Ported from ruckig-cpp/include/roots.hpp
+pub fn shrink_interval(
+    p: &[f64],
+    deriv_coeffs: &[f64],
+    mut l: f64,
+    mut h: f64,
+    max_its: usize,
+) -> f64 {
+    let tolerance = 1e-14;
+    let fl = poly_eval(p, l);
+    let fh = poly_eval(p, h);
+
+    if libm::fabs(fl) < tolerance {
+        return l;
+    }
+    if libm::fabs(fh) < tolerance {
+        return h;
+    }
+    if fl > 0.0 {
+        core::mem::swap(&mut l, &mut h);
+    }
+
+    let mut rts = (l + h) / 2.0;
+    let mut dxold = libm::fabs(h - l);
+    let mut dx = dxold;
+
+    for _ in 0..max_its {
+        let f = poly_eval(p, rts);
+        let df = poly_eval(deriv_coeffs, rts);
+
+        if (((rts - h) * df - f) * ((rts - l) * df - f) > 0.0)
+            || (libm::fabs(2.0 * f) > libm::fabs(dxold * df))
+        {
+            dxold = dx;
+            dx = (h - l) / 2.0;
+            rts = l + dx;
+            if l == rts {
+                break;
+            }
+        } else {
+            dxold = dx;
+            dx = f / df;
+            let temp = rts;
+            rts -= dx;
+            if temp == rts {
+                break;
+            }
+        }
+
+        if libm::fabs(dx) < tolerance {
+            break;
+        }
+
+        let f_new = poly_eval(p, rts);
+        if f_new < 0.0 {
+            l = rts;
+        } else {
+            h = rts;
+        }
+    }
+    rts
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -263,5 +336,14 @@ mod tests {
         for &val in &[1.0, 2.0, 3.0, 4.0] {
             assert!(r.iter().any(|&v| libm::fabs(v - val) < 1e-7));
         }
+    }
+
+    #[test]
+    fn test_shrink_interval() {
+        // x^2 - 2 = 0, root is sqrt(2) ~ 1.414...
+        let p = [1.0, 0.0, -2.0];
+        let deriv = [2.0, 0.0];
+        let root = shrink_interval(&p, &deriv, 1.0, 2.0, 100);
+        assert!(libm::fabs(root - libm::sqrt(2.0)) < 1e-12);
     }
 }
