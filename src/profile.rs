@@ -53,8 +53,58 @@ impl Profile {
         self.t.iter().sum()
     }
 
-    /// Integrate the state through all 7 segments to verify it respects limits.
-    /// This also serves as the state evaluator.
+    /// Check if the computed times are valid and respect kinematic limits.
+    pub fn check(&self, limits: &KinematicLimits) -> bool {
+        let v_eps = 1e-12;
+        let a_eps = 1e-12;
+        let t_eps = 1e-12;
+
+        for &t in &self.t {
+            if t < -t_eps {
+                return false;
+            }
+        }
+
+        let mut p = self.p0;
+        let mut v = self.v0;
+        let mut a = self.a0;
+
+        for i in 0..7 {
+            let dt = self.t[i];
+            let j = self.j[i];
+
+            if dt > 0.0 {
+                if libm::fabs(j) > 1e-12 && a * (a + j * dt) < -t_eps {
+                    let _t_ext = -a / j;
+                    let v_ext = v - (a * a) / (2.0 * j);
+                    if libm::fabs(v_ext) > limits.v_max + v_eps {
+                        return false;
+                    }
+                }
+
+                p += v * dt + a * dt * dt / 2.0 + j * dt * dt * dt / 6.0;
+                v += a * dt + j * dt * dt / 2.0;
+                a += j * dt;
+
+                if libm::fabs(a) > limits.a_max + a_eps {
+                    return false;
+                }
+                if libm::fabs(v) > limits.v_max + v_eps {
+                    return false;
+                }
+            }
+        }
+
+        let p_eps = 1e-8;
+        let v_eps_final = 1e-8;
+        let a_eps_final = 1e-10;
+
+        libm::fabs(p - self.pf) < p_eps
+            && libm::fabs(v - self.vf) < v_eps_final
+            && libm::fabs(a - self.af) < a_eps_final
+    }
+
+    /// Integrate the state at a given time.
     pub fn integrate(&self, time: f64) -> KinematicState {
         let mut t_sum = 0.0;
         let mut p = self.p0;
@@ -82,5 +132,84 @@ impl Profile {
         }
 
         KinematicState { p, v, a }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_integration_constant_acceleration() {
+        let mut profile = Profile::default();
+        profile.t[0] = 1.0;
+        profile.j[0] = 0.0;
+        profile.a0 = 1.0;
+        profile.v0 = 0.0;
+        profile.p0 = 0.0;
+
+        let state = profile.integrate(1.0);
+        assert_eq!(state.a, 1.0);
+        assert_eq!(state.v, 1.0);
+        assert_eq!(state.p, 0.5);
+    }
+
+    #[test]
+    fn test_integration_constant_jerk() {
+        let mut profile = Profile::default();
+        profile.t[0] = 1.0;
+        profile.j[0] = 1.0;
+        profile.a0 = 0.0;
+        profile.v0 = 0.0;
+        profile.p0 = 0.0;
+
+        let state = profile.integrate(1.0);
+        assert_eq!(state.a, 1.0);
+        assert_eq!(state.v, 0.5);
+        assert!(libm::fabs(state.p - 1.0 / 6.0) < 1e-12);
+    }
+
+    #[test]
+    fn test_profile_check_valid() {
+        let mut profile = Profile::default();
+        profile.t[0] = 1.0;
+        profile.j[0] = 1.0;
+        profile.a0 = 0.0;
+        profile.v0 = 0.0;
+        profile.p0 = 0.0;
+
+        // Final state after 1s of jerk=1
+        profile.af = 1.0;
+        profile.vf = 0.5;
+        profile.pf = 1.0 / 6.0;
+
+        let limits = KinematicLimits {
+            v_max: 10.0,
+            a_max: 10.0,
+            j_max: 10.0,
+        };
+        assert!(profile.check(&limits));
+    }
+
+    #[test]
+    fn test_profile_check_invalid_limits() {
+        let mut profile = Profile::default();
+        profile.t[0] = 1.0;
+        profile.j[0] = 1.0;
+        profile.a0 = 0.0;
+        profile.v0 = 0.0;
+        profile.p0 = 0.0;
+
+        profile.af = 1.0;
+        profile.vf = 0.5;
+        profile.pf = 1.0 / 6.0;
+
+        // Tight velocity limit
+        let limits = KinematicLimits {
+            v_max: 0.1,
+            a_max: 10.0,
+            j_max: 10.0,
+        };
+        assert!(!profile.check(&limits));
     }
 }

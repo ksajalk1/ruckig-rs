@@ -6,7 +6,7 @@ This file tracks the status of all tasks across the implementation phases.
 - [x] T1.0: Agent & Context Setup
     - [x] Create `agents.md` for persistent instructions.
     - [x] Create `CONTEXT.md` for session persistence.
-- [ ] T1.1: Project Setup
+- [x] T1.1: Project Setup
     - [x] Update `Cargo.toml` with `no_std`, `libm`.
     - [x] Configure `#![no_std]` and add base traits in `src/lib.rs`.
 - [x] T1.2: Kinematic Primitives
@@ -18,15 +18,16 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Port `solve_cubic` to Rust.
     - [x] Port `solve_quart_monic` to Rust.
     - [x] Add unit tests for polynomial solvers.
-- [in_progress] T1.4: Validation & Integration logic
-    - [ ] Implement state integration for a single segment.
-    - [ ] Implement `Profile::check` to verify trajectory validity.
+- [x] T1.4: Validation & Integration logic
+    - [x] Implement state integration for a single segment.
+    - [x] Implement `Profile::check` to verify trajectory validity.
 
 ## Phase 2: Braking Trajectory
-- [ ] T2.1: Braking logic
+- [in_progress] T2.1: Braking logic
     - [ ] Implement `acceleration_brake`.
     - [ ] Implement `velocity_brake`.
     - [ ] Unit tests for braking scenarios.
+
 
 ## Phase 3: The Solver (Analytical)
 - [ ] T3.1: Profile implementation

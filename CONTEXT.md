@@ -11,9 +11,9 @@ Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environmen
 - Reference Material: Ruckig paper and STMicro application notes in `references/`.
 
 ## Active Phase
-**Phase 1: Foundation & Math Core**
-- Current Task: Validation & Integration logic (T1.4).
-- Completed Tasks: Agent/Context setup (T1.0), Project setup (T1.1), Kinematic Primitives (T1.2), Math Core (T1.3).
+**Phase 2: Braking Trajectory**
+- Current Task: Braking logic (T2.1).
+- Completed Tasks: Phase 1 (Foundation & Math Core).
 
 ## Architecture Highlights
 - `f64` for precision.
