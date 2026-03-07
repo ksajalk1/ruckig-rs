@@ -23,3 +23,7 @@ This document records the architectural decisions for Ruckig-rs (1-DOF).
 ### ADR 5: Determinism & Real-time Evaluation
 **Decision:** Trajectory generation (heavy math) is separated from state evaluation (O(1) integration). Evaluation must have a deterministic Worst-Case Execution Time (WCET).
 **Reason:** The evaluation loop will typically run in a high-priority timer interrupt (e.g., 1kHz or 10kHz). It must never block.
+
+### ADR 6: Hybrid Root Solving
+**Decision:** Use analytical solvers (Cubic/Quartic) for initial root finding, followed by a single step of Newton-Raphson refinement when applicable. Use a safe Newton-Raphson with bisection fallback for numerical robustness.
+**Reason:** Pure analytical solvers can suffer from precision issues on edge cases. Numerical refinement ensures the final durations are accurate while the bisection fallback guarantees termination within a fixed number of iterations (deterministic WCET).

@@ -13,7 +13,32 @@ The goal of this project is to provide a high-performance, deterministic traject
 
 ## Current State
 - [x] Initial Research & Planning
-- [ ] Phase 1: Foundation & Math Core (Pending)
+- [x] Phase 1: Foundation & Math Core
+- [x] Phase 2: Braking Trajectory
+- [x] Phase 3: The Solver (Analytical Profiles)
+- [x] Phase 4: The Solver (Polynomial Profiles)
+- [x] Phase 5: Integration, Evaluation & Testing
 
 ## Usage
-*Usage instructions will be added as the API stabilizes.*
+```rust
+use ruckig_rs::{Ruckig, KinematicState, KinematicLimits};
+
+fn main() {
+    let limits = KinematicLimits { v_max: 2.0, a_max: 2.0, j_max: 10.0 };
+    let mut ruckig = Ruckig::new(limits);
+    
+    // Set initial state
+    ruckig.current_state = KinematicState { p: 0.0, v: 0.0, a: 0.0 };
+    
+    // Set target state
+    let target = KinematicState { p: 10.0, v: 0.0, a: 0.0 };
+    
+    // Calculate trajectory
+    if ruckig.calculate(target) {
+        // In your control loop (e.g. 1ms)
+        let dt = 0.001;
+        let new_state = ruckig.update(dt);
+        println!("New position: {}", new_state.p);
+    }
+}
+```
