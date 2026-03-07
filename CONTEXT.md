@@ -12,8 +12,8 @@ Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environmen
 
 ## Active Phase
 **Phase 1: Foundation & Math Core**
-- Current Task: Math Core (Roots Solvers) (T1.3).
-- Completed Task: Kinematic Primitives (T1.2).
+- Current Task: Validation & Integration logic (T1.4).
+- Completed Tasks: Agent/Context setup (T1.0), Project setup (T1.1), Kinematic Primitives (T1.2), Math Core (T1.3).
 
 ## Architecture Highlights
 - `f64` for precision.

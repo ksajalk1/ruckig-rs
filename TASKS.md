@@ -14,11 +14,11 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Define `KinematicLimits` (V_max, A_max, J_max).
     - [x] Define `Profile` struct (7 segments).
     - [x] Implement state integration.
-- [in_progress] T1.3: Math Core (Roots Solvers)
-    - [ ] Port `solve_cubic` to Rust.
-    - [ ] Port `solve_quart_monic` to Rust.
-    - [ ] Add unit tests for polynomial solvers.
-- [ ] T1.4: Validation & Integration logic
+- [x] T1.3: Math Core (Roots Solvers)
+    - [x] Port `solve_cubic` to Rust.
+    - [x] Port `solve_quart_monic` to Rust.
+    - [x] Add unit tests for polynomial solvers.
+- [in_progress] T1.4: Validation & Integration logic
     - [ ] Implement state integration for a single segment.
     - [ ] Implement `Profile::check` to verify trajectory validity.
 
