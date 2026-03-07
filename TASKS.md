@@ -3,6 +3,9 @@
 This file tracks the status of all tasks across the implementation phases.
 
 ## Phase 1: Foundation & Math Core
+- [x] T1.0: Agent & Context Setup
+    - [x] Create `agents.md` for persistent instructions.
+    - [x] Create `CONTEXT.md` for session persistence.
 - [ ] T1.1: Project Setup
     - [x] Update `Cargo.toml` with `no_std`, `libm`.
     - [x] Configure `#![no_std]` and add base traits in `src/lib.rs`.
