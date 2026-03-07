@@ -104,50 +104,123 @@ impl Calculator {
         profile: &mut Profile,
         v_max: f64,
         _v_min: f64,
-        _a_max: f64,
-        _a_min: f64,
+        a_max: f64,
+        a_min: f64,
         j_max: f64,
     ) {
         let pd = self.pf - self.p0;
         let j_max_sq = j_max * j_max;
 
-        let t_acc0_sq = self.a0 * self.a0 / (2.0 * j_max_sq) + (v_max - self.v0) / j_max;
-        if t_acc0_sq < 0.0 {
+        let a0_sq = self.a0 * self.a0;
+        let af_sq = self.af * self.af;
+        let a0_p3 = self.a0 * a0_sq;
+        let af_p3 = self.af * af_sq;
+        let a0_p4 = a0_sq * a0_sq;
+        let af_p4 = af_sq * af_sq;
+
+        // ACC0_ACC1_VEL
+        profile.t[0] = (-self.a0 + a_max) / j_max;
+        profile.t[1] = (a0_sq / 2.0 - a_max * a_max - j_max * (self.v0 - v_max)) / (a_max * j_max);
+        profile.t[2] = a_max / j_max;
+        profile.t[4] = -a_min / j_max;
+        profile.t[5] = -(af_sq / 2.0 - a_min * a_min - j_max * (self.vf - v_max)) / (a_min * j_max);
+        profile.t[6] = profile.t[4] + self.af / j_max;
+
+        profile.j = [j_max, 0.0, -j_max, 0.0, -j_max, 0.0, j_max];
+
+        profile.t[3] = (3.0 * (a0_p4 * a_min - af_p4 * a_max)
+            + 8.0
+                * a_max
+                * a_min
+                * (af_p3 - a0_p3 + 3.0 * j_max * (self.a0 * self.v0 - self.af * self.vf))
+            + 6.0 * a0_sq * a_min * (a_max * a_max - 2.0 * j_max * self.v0)
+            - 6.0 * af_sq * a_max * (a_min * a_min - 2.0 * j_max * self.vf)
+            - 12.0
+                * j_max
+                * (a_max
+                    * a_min
+                    * (a_max * (self.v0 + v_max) - a_min * (self.vf + v_max) - 2.0 * j_max * pd)
+                    + (a_min - a_max) * j_max * v_max * v_max
+                    + j_max * (a_max * self.vf * self.vf - a_min * self.v0 * self.v0)))
+            / (24.0 * a_max * a_min * j_max_sq * v_max);
+
+        if profile.check(&self.limits) {
             return;
         }
-        let t_acc0 = libm::sqrt(t_acc0_sq);
 
-        let t_acc1_sq = self.af * self.af / (2.0 * j_max_sq) + (v_max - self.vf) / j_max;
-        if t_acc1_sq < 0.0 {
-            return;
+        // ACC1_VEL
+        let t_acc0_sq = a0_sq / (2.0 * j_max_sq) + (v_max - self.v0) / j_max;
+        if t_acc0_sq >= 0.0 {
+            let t_acc0 = libm::sqrt(t_acc0_sq);
+            profile.t[0] = t_acc0 - self.a0 / j_max;
+            profile.t[1] = 0.0;
+            profile.t[2] = t_acc0;
+            profile.t[3] = -(3.0 * af_p4
+                - 8.0 * a_min * (af_p3 - a0_p3)
+                - 24.0 * a_min * j_max * (self.a0 * self.v0 - self.af * self.vf)
+                + 6.0 * af_sq * (a_min * a_min - 2.0 * j_max * self.vf)
+                - 12.0
+                    * j_max
+                    * (2.0 * a_min * j_max * pd
+                        + a_min * a_min * (self.vf + v_max)
+                        + j_max * (v_max * v_max - self.vf * self.vf)
+                        + a_min * t_acc0 * (a0_sq - 2.0 * j_max * (self.v0 + v_max))))
+                / (24.0 * a_min * j_max_sq * v_max);
+
+            if profile.check(&self.limits) {
+                return;
+            }
         }
-        let t_acc1 = libm::sqrt(t_acc1_sq);
 
-        profile.t[0] = t_acc0 - self.a0 / j_max;
-        profile.t[1] = 0.0;
-        profile.t[2] = t_acc0;
-        profile.t[3] = 0.0;
-        profile.t[4] = t_acc1;
-        profile.t[5] = 0.0;
-        profile.t[6] = t_acc1 + self.af / j_max;
+        // ACC0_VEL
+        let t_acc1_sq = af_sq / (2.0 * j_max_sq) + (v_max - self.vf) / j_max;
+        if t_acc1_sq >= 0.0 {
+            let t_acc1 = libm::sqrt(t_acc1_sq);
+            profile.t[0] = (-self.a0 + a_max) / j_max;
+            profile.t[1] =
+                (a0_sq / 2.0 - a_max * a_max - j_max * (self.v0 - v_max)) / (a_max * j_max);
+            profile.t[2] = a_max / j_max;
+            profile.t[3] = (3.0 * a0_p4
+                + 8.0 * a_max * (af_p3 - a0_p3)
+                + 24.0 * a_max * j_max * (self.a0 * self.v0 - self.af * self.vf)
+                + 6.0 * a0_sq * (a_max * a_max - 2.0 * j_max * self.v0)
+                - 12.0
+                    * j_max
+                    * (-2.0 * a_max * j_max * pd
+                        + a_max * a_max * (self.v0 + v_max)
+                        + j_max * (v_max * v_max - self.v0 * self.v0)
+                        + a_max * t_acc1 * (-af_sq + 2.0 * (self.vf + v_max) * j_max)))
+                / (24.0 * a_max * j_max_sq * v_max);
+            profile.t[4] = t_acc1;
+            profile.t[5] = 0.0;
+            profile.t[6] = t_acc1 + self.af / j_max;
 
-        profile.j[0] = j_max;
-        profile.j[1] = 0.0;
-        profile.j[2] = -j_max;
-        profile.j[3] = 0.0;
-        profile.j[4] = -j_max;
-        profile.j[5] = 0.0;
-        profile.j[6] = j_max;
+            if profile.check(&self.limits) {
+                return;
+            }
+        }
 
-        let a0_p3 = self.a0 * self.a0 * self.a0;
-        let af_p3 = self.af * self.af * self.af;
-        profile.t[3] = (af_p3 - a0_p3) / (3.0 * j_max_sq * v_max)
-            + (self.a0 * self.v0 - self.af * self.vf
-                + (self.af * self.af * t_acc1 + self.v0 * self.v0 * t_acc0) / 2.0)
-                / (j_max * v_max)
-            - (self.v0 / v_max + 1.0) * t_acc0
-            - (self.vf / v_max + 1.0) * t_acc1
-            + pd / v_max;
+        // VEL
+        if t_acc0_sq >= 0.0 && t_acc1_sq >= 0.0 {
+            let t_acc0 = libm::sqrt(t_acc0_sq);
+            let t_acc1 = libm::sqrt(t_acc1_sq);
+            profile.t[0] = t_acc0 - self.a0 / j_max;
+            profile.t[1] = 0.0;
+            profile.t[2] = t_acc0;
+            profile.t[3] = (af_p3 - a0_p3) / (3.0 * j_max_sq * v_max)
+                + (self.a0 * self.v0 - self.af * self.vf + (af_sq * t_acc1 + a0_sq * t_acc0) / 2.0)
+                    / (j_max * v_max)
+                - (self.v0 / v_max + 1.0) * t_acc0
+                - (self.vf / v_max + 1.0) * t_acc1
+                + pd / v_max;
+            profile.t[4] = t_acc1;
+            profile.t[5] = 0.0;
+            profile.t[6] = t_acc1 + self.af / j_max;
+
+            if profile.check(&self.limits) {
+                return;
+            }
+        }
     }
 
     fn time_all_none(

@@ -40,10 +40,10 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Implement Newton-Raphson refinement.
 
 ## Phase 5: Integration & API
-- [in_progress] T5.1: Top-level API
-    - [ ] Implement `Ruckig` struct.
-    - [ ] Implement `calculate`.
-    - [ ] Implement `update` (state evaluation).
+- [x] T5.1: Top-level API
+    - [x] Implement `Ruckig` struct.
+    - [x] Implement `calculate`.
+    - [x] Implement `update` (state evaluation).
+- [x] T5.2: Hardware Simulation / Testing
+    - [x] Add rigorous 1-DOF test suite.
 
-- [ ] T5.2: Hardware Simulation / Testing
-    - [ ] Add rigorous 1-DOF test suite.

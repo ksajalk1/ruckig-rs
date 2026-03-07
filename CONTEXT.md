@@ -4,11 +4,10 @@
 Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environments (STM32).
 
 ## Current Status
-- Project initialized with `no_std` support.
-- Dependencies: `libm`.
-- Documentation: `README.md`, `PLANNING.md`, `ARCHITECTURE.md`, `TASKS.md`, `agents.md`.
-- Reference Implementation: C++ version in `ruckig-cpp/`.
-- Reference Material: Ruckig paper and STMicro application notes in `references/`.
+- Project complete.
+- Library supports 1-DOF trajectory generation with 3rd order constraints.
+- Fully `no_std` and zero-allocation.
+- Verified with unit and integration tests.
 
 ## Active Phase
 **Phase 5: Integration & API**
