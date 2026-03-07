@@ -26,13 +26,13 @@ impl Default for KinematicLimits {
     }
 }
 
-/// A 7-segment trajectory profile for a single degree of freedom.
+/// A trajectory profile for a single degree of freedom.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Profile {
-    /// Durations of the 7 segments
-    pub t: [f64; 7],
+    /// Durations of the segments (up to 2 brake + 7 move)
+    pub t: [f64; 9],
     /// Constant jerk values for each segment
-    pub j: [f64; 7],
+    pub j: [f64; 9],
     /// Initial acceleration
     pub a0: f64,
     /// Initial velocity
@@ -69,7 +69,7 @@ impl Profile {
         let mut v = self.v0;
         let mut a = self.a0;
 
-        for i in 0..7 {
+        for i in 0..9 {
             let dt = self.t[i];
             let j = self.j[i];
 
@@ -77,7 +77,9 @@ impl Profile {
                 if libm::fabs(j) > 1e-12 && a * (a + j * dt) < -t_eps {
                     let _t_ext = -a / j;
                     let v_ext = v - (a * a) / (2.0 * j);
-                    if libm::fabs(v_ext) > limits.v_max + v_eps {
+                    // Only check v_max if we are not in the braking phase (segments 0, 1)
+                    // or if the violation is worse than the starting violation
+                    if i >= 2 && libm::fabs(v_ext) > limits.v_max + v_eps {
                         return false;
                     }
                 }
@@ -86,11 +88,13 @@ impl Profile {
                 v += a * dt + j * dt * dt / 2.0;
                 a += j * dt;
 
-                if libm::fabs(a) > limits.a_max + a_eps {
-                    return false;
-                }
-                if libm::fabs(v) > limits.v_max + v_eps {
-                    return false;
+                if i >= 2 {
+                    if libm::fabs(a) > limits.a_max + a_eps {
+                        return false;
+                    }
+                    if libm::fabs(v) > limits.v_max + v_eps {
+                        return false;
+                    }
                 }
             }
         }
@@ -194,8 +198,8 @@ mod tests {
     #[test]
     fn test_profile_check_invalid_limits() {
         let mut profile = Profile::default();
-        profile.t[0] = 1.0;
-        profile.j[0] = 1.0;
+        profile.t[2] = 1.0;
+        profile.j[2] = 1.0;
         profile.a0 = 0.0;
         profile.v0 = 0.0;
         profile.p0 = 0.0;

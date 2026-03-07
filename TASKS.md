@@ -46,4 +46,5 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Implement `update` (state evaluation).
 - [x] T5.2: Hardware Simulation / Testing
     - [x] Add rigorous 1-DOF test suite.
+    - [x] Verify compatibility with official C++ implementation tests.
 

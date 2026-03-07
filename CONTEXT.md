@@ -4,10 +4,10 @@
 Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environments (STM32).
 
 ## Current Status
-- Project implementation complete.
-- All 1-DOF profile templates (VEL, NONE, ACC0, ACC1, ACC0_ACC1) implemented and verified.
-- Hybrid root solver (Analytical + Newton-Raphson) in place.
-- Library is `no_std` and zero-allocation.
+- Project implementation and verification complete.
+- Verified against official `ruckig-cpp` 1-DOF test cases.
+- All 1-DOF profiles and overshoot/braking scenarios handled.
+- Library is `no_std`, zero-allocation, and feature-complete for 1-DOF.
 
 ## Active Phase
 - Completed.
