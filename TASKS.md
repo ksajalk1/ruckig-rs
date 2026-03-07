@@ -23,16 +23,16 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Implement `Profile::check` to verify trajectory validity.
 
 ## Phase 2: Braking Trajectory
-- [in_progress] T2.1: Braking logic
-    - [ ] Implement `acceleration_brake`.
-    - [ ] Implement `velocity_brake`.
-    - [ ] Unit tests for braking scenarios.
-
+- [x] T2.1: Braking logic
+    - [x] Implement `acceleration_brake`.
+    - [x] Implement `velocity_brake`.
+    - [x] Unit tests for braking scenarios.
 
 ## Phase 3: The Solver (Analytical)
-- [ ] T3.1: Profile implementation
+- [in_progress] T3.1: Profile implementation
     - [ ] Implement `VEL` profile (velocity limited).
     - [ ] Implement `NONE` profile (unconstrained).
+
 
 ## Phase 4: The Solver (Polynomial)
 - [ ] T4.1: Higher-order profiles
