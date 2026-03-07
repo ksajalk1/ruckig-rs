@@ -47,4 +47,5 @@ This file tracks the status of all tasks across the implementation phases.
 - [x] T5.2: Hardware Simulation / Testing
     - [x] Add rigorous 1-DOF test suite.
     - [x] Verify compatibility with official C++ implementation tests.
+    - [x] Implement and verify online target interruption (test/online.rs).
 

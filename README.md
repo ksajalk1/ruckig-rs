@@ -18,6 +18,7 @@ The goal of this project is to provide a high-performance, deterministic traject
 - [x] Phase 3: The Solver (Analytical Profiles)
 - [x] Phase 4: The Solver (Polynomial Profiles)
 - [x] Phase 5: Integration, Evaluation & Testing
+- [x] Online Target Interruption Testing
 
 ## Usage
 ```rust
