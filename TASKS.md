@@ -31,13 +31,13 @@ This file tracks the status of all tasks across the implementation phases.
 ## Phase 3: The Solver (Analytical)
 - [x] T3.1: Profile implementation
     - [x] Implement `VEL` profile (velocity limited).
-    - [ ] Implement `NONE` profile (unconstrained).
-
+    - [x] Implement `NONE` profile (unconstrained).
 
 ## Phase 4: The Solver (Polynomial)
-- [ ] T4.1: Higher-order profiles
+- [in_progress] T4.1: Higher-order profiles
     - [ ] Implement `ACC0`, `ACC1`, `ACC0_ACC1` profiles.
     - [ ] Implement Newton-Raphson refinement.
+
 
 ## Phase 5: Integration & API
 - [ ] T5.1: Top-level API
