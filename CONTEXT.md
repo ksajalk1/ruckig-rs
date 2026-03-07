@@ -15,5 +15,5 @@ Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environmen
 ## Architecture Highlights
 - `f64` for precision.
 - No heap allocation.
-- Bang-bang jerk control with 7 segments.
+- Bang-bang jerk control with 9 segments (2 for braking/recovery + 7 for move).
 - Hybrid analytical/numerical root solving.

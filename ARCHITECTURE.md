@@ -27,3 +27,7 @@ This document records the architectural decisions for Ruckig-rs (1-DOF).
 ### ADR 6: Hybrid Root Solving
 **Decision:** Use analytical solvers (Cubic/Quartic) for initial root finding, followed by a single step of Newton-Raphson refinement when applicable. Use a safe Newton-Raphson with bisection fallback for numerical robustness.
 **Reason:** Pure analytical solvers can suffer from precision issues on edge cases. Numerical refinement ensures the final durations are accurate while the bisection fallback guarantees termination within a fixed number of iterations (deterministic WCET).
+
+### ADR 7: Unified Profile for Braking and Move
+**Decision:** The internal `Profile` structure uses a 9-segment representation (2 for braking/recovery + 7 for the optimal move).
+**Reason:** To handle cases where the initial kinematic state is outside the allowed limits (overshoot), a pre-braking trajectory is necessary. By prepending these segments directly into the main profile, the real-time evaluation loop (`update`) remains a simple $O(N)$ integration without needing complex state machine transitions between "braking" and "moving" modes.
