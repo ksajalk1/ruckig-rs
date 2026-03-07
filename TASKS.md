@@ -29,8 +29,8 @@ This file tracks the status of all tasks across the implementation phases.
     - [x] Unit tests for braking scenarios.
 
 ## Phase 3: The Solver (Analytical)
-- [in_progress] T3.1: Profile implementation
-    - [ ] Implement `VEL` profile (velocity limited).
+- [x] T3.1: Profile implementation
+    - [x] Implement `VEL` profile (velocity limited).
     - [ ] Implement `NONE` profile (unconstrained).
 
 
