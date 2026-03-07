@@ -1,0 +1,1 @@
+//! Braking pre-trajectory module.

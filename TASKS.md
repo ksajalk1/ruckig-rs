@@ -9,11 +9,12 @@ This file tracks the status of all tasks across the implementation phases.
 - [ ] T1.1: Project Setup
     - [x] Update `Cargo.toml` with `no_std`, `libm`.
     - [x] Configure `#![no_std]` and add base traits in `src/lib.rs`.
-- [in_progress] T1.2: Kinematic Primitives
-    - [ ] Define `KinematicState` (P, V, A).
-    - [ ] Define `KinematicLimits` (V_max, A_max, J_max).
-    - [ ] Define `Profile` struct (7 segments).
-- [ ] T1.3: Math Core (Roots Solvers)
+- [x] T1.2: Kinematic Primitives
+    - [x] Define `KinematicState` (P, V, A).
+    - [x] Define `KinematicLimits` (V_max, A_max, J_max).
+    - [x] Define `Profile` struct (7 segments).
+    - [x] Implement state integration.
+- [in_progress] T1.3: Math Core (Roots Solvers)
     - [ ] Port `solve_cubic` to Rust.
     - [ ] Port `solve_quart_monic` to Rust.
     - [ ] Add unit tests for polynomial solvers.
