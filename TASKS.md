@@ -4,9 +4,9 @@ This file tracks the status of all tasks across the implementation phases.
 
 ## Phase 1: Foundation & Math Core
 - [ ] T1.1: Project Setup
-    - [ ] Update `Cargo.toml` with `no_std`, `libm`.
-    - [ ] Configure `#![no_std]` and add base traits in `src/lib.rs`.
-- [ ] T1.2: Kinematic Primitives
+    - [x] Update `Cargo.toml` with `no_std`, `libm`.
+    - [x] Configure `#![no_std]` and add base traits in `src/lib.rs`.
+- [in_progress] T1.2: Kinematic Primitives
     - [ ] Define `KinematicState` (P, V, A).
     - [ ] Define `KinematicLimits` (V_max, A_max, J_max).
     - [ ] Define `Profile` struct (7 segments).
