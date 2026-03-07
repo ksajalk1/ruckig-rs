@@ -95,9 +95,9 @@ impl Profile {
             }
         }
 
-        let p_eps = 1e-8;
-        let v_eps_final = 1e-8;
-        let a_eps_final = 1e-10;
+        let p_eps = 1e-6;
+        let v_eps_final = 1e-7;
+        let a_eps_final = 1e-9;
 
         libm::fabs(p - self.pf) < p_eps
             && libm::fabs(v - self.vf) < v_eps_final

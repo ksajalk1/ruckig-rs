@@ -28,7 +28,6 @@ impl BrakeProfile {
     pub fn get_position_brake_trajectory(&mut self, v0: f64, a0: f64, limits: &KinematicLimits) {
         self.t = [0.0; 2];
         self.j = [0.0; 2];
-        let _eps = 1e-12;
         let j_max = limits.j_max;
         let a_max = limits.a_max;
         let a_min = -limits.a_max; // Symmetric for now
@@ -65,7 +64,7 @@ impl BrakeProfile {
         a_min: f64,
         j_max: f64,
     ) {
-        let _eps = 1e-12;
+        let eps = 1e-12;
         self.j[0] = -j_max;
 
         let t_to_a_max = (a0 - a_max) / j_max;
@@ -97,7 +96,7 @@ impl BrakeProfile {
         a_min: f64,
         j_max: f64,
     ) {
-        let _eps = 1e-12;
+        let eps = 1e-12;
         self.j[0] = -j_max;
         let t_to_a_min = (a0 - a_min) / j_max;
         let t_to_v_max =
