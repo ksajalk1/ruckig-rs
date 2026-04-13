@@ -21,9 +21,13 @@ Provide the final API for real-time state evaluation and conduct rigorous testin
 
 ---
 
-## Current Phase: Completed
+## Phase 6: Physical Hardware Integration (In Progress)
+Deploy the algorithm to a physical STM32F4 microcontroller to drive a stepper motor and empirically validate vibration reduction.
 
-All phases have been implemented and verified with tests.
+---
+
+## Current Phase: Phase 6
+Implementation of the hardware interface and validation testbed.
 
 ### Implementation Summary
 1. **Foundation:** Established `no_std` environment with `libm`.
@@ -31,3 +35,4 @@ All phases have been implemented and verified with tests.
 3. **Roots Solver:** Implemented analytical cubic and quartic solvers with Newton-Raphson refinement.
 4. **Solver Suite:** Implemented `VEL`, `NONE`, `ACC0`, `ACC1`, and `ACC0_ACC1` profile templates.
 5. **API:** Provided a unified `Ruckig` interface for real-time trajectory generation.
+6. **Hardware Integration:** (In Progress) Defined BOM and control loop architecture.

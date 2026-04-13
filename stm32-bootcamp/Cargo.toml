@@ -1,0 +1,29 @@
+[package]
+name = "stm32-bootcamp"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+cortex-m-semihosting = "0.5" # Added semihosting
+embedded-hal = "1.0"
+nb = "1.0"
+defmt = "0.3"
+defmt-rtt = "0.4"
+panic-probe = { version = "0.3", features = ["print-defmt"] }
+
+[dependencies.stm32f4xx-hal]
+version = "0.23.0"
+features = ["stm32f446"]
+
+[profile.release]
+opt-level = "s" # optimize for size
+lto = false
+debug = true
+
+[[bin]]
+name = "app"
+path = "src/main.rs"
+test = false
+bench = false

@@ -1,0 +1,6 @@
+MEMORY
+{
+  /* NOTE: QEMU's lm3s6965evb has 256KB of flash and 64KB of RAM */
+  FLASH : ORIGIN = 0x00000000, LENGTH = 256K
+  RAM : ORIGIN = 0x20000000, LENGTH = 64K
+}

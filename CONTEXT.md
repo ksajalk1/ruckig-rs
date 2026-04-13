@@ -9,9 +9,10 @@ Implementing a 1-DOF Ruckig trajectory generator in Rust for `no_std` environmen
 - Online target interruption (mid-motion updates) verified with integration tests.
 - All 1-DOF profiles and overshoot/braking scenarios handled.
 - Library is `no_std`, zero-allocation, and feature-complete for 1-DOF.
+- **Hardware integration scaffolded for STM32F401RE.**
 
 ## Active Phase
-- Completed.
+- Phase 6: Hardware Integration.
 
 ## Architecture Highlights
 - `f64` for precision.
