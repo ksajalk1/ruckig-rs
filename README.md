@@ -26,7 +26,7 @@ ruckig-rs/
 ├── tests/
 │   ├── compatibility.rs  # Verification against C++ Ruckig reference values
 │   └── online.rs         # Online target interruption (mid-motion re-planning)
-└── firmware/             # STM32F446RE demo application (see below)
+└── hardware-integration/   # STM32F446RE validation testbed (Dual-loop architecture)
 ```
 
 ## Current State
@@ -66,9 +66,9 @@ fn main() {
 cargo test
 ```
 
-## Firmware: Running on STM32F446RE (Nucleo Board)
+## Hardware Validation: Running on STM32F446RE (Nucleo Board)
 
-The `firmware/` directory contains a ready-to-flash demo application for the **NUCLEO-F446RE** development board. It computes a trajectory and streams the position, velocity, and acceleration values as CSV over the ST-Link virtual COM port (UART).
+The `hardware-integration/` directory contains the dissertation validation firmware. It demonstrates a dual-loop DDA architecture using hardware timers and the ARM DWT cycle counter for Worst-Case Execution Time (WCET) evaluation.
 
 ### Prerequisites
 
@@ -83,53 +83,8 @@ cargo install probe-rs-tools
 ### Build and Flash
 
 ```bash
-cd firmware
+cd hardware-integration
 cargo run --release
 ```
 
-This builds the firmware, flashes it to the board via the built-in ST-Link, and starts execution.
-
-### Viewing Output
-
-Open a serial terminal at **115200 baud** on the ST-Link virtual COM port:
-
-```bash
-# macOS
-screen /dev/tty.usbmodem* 115200
-
-# Linux
-screen /dev/ttyACM0 115200
-```
-
-You will see CSV output like:
-
-```
-=== Ruckig-rs Trajectory Demo (STM32F446RE) ===
-Move: p=0 -> p=10, rest to rest
-Limits: v_max=2, a_max=2, j_max=10
-Duration: 6.2000 s
-
-t,p,v,a
-0.0100,0.000017,0.000500,0.100000
-0.0200,0.000133,0.002000,0.200000
-...
-6.2000,10.000000,0.000000,0.000000
-
-=== Done ===
-```
-
-### Hardware Details
-
-| Item | Value |
-|------|-------|
-| Board | NUCLEO-F446RE |
-| MCU | STM32F446RET6 (Cortex-M4F, 180 MHz) |
-| Flash / RAM | 512 KB / 128 KB |
-| Firmware size | ~52 KB flash, 4 bytes RAM |
-| UART | USART2 on PA2 (TX), routed to ST-Link virtual COM port |
-| Clock source | 8 MHz HSE from ST-Link MCO |
-
-### Notes
-
-- The library uses `f64` for precision. The Cortex-M4F FPU only supports `f32` natively, so `f64` operations are emulated in software. At 180 MHz this is more than fast enough for real-time trajectory generation at typical control loop rates (1-10 kHz).
-- The demo uses a simple polling loop with `delay_ms(10)`. For production use, move the `ruckig.update(dt)` call into a hardware timer interrupt for deterministic timing.
+This builds the firmware, flashes it to the board, and uses defmt/semihosting to output real-time RAM-buffered telemetry including WCET cycles.

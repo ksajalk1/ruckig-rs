@@ -16,7 +16,7 @@
             "coreConfigs": [
                 {
                     "coreIndex": 0,
-                    "programBinary": "target/thumbv7em-none-eabihf/debug/stm32-bootcamp"
+                    "programBinary": "target/thumbv7em-none-eabihf/debug/hardware-integration"
                 }
             ],
             "preLaunchTask": "cargo build"

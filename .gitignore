@@ -1,11 +1,36 @@
-.cargo
 /target
-.DS_Store
+.cargo/
 Cargo.lock
-ruckig-cpp
-stm32-bootcamp/.cargo
-stm32-bootcamp/target
-*.md
+.DS_Store
+
+# Hardware testbed build artifacts
+/hardware-integration/target
+/hardware-integration/docs
+/hardware-integration/.cargo/
+/hardware-integration/Cargo.lock
+
+# Reports and References (Not code)
+/report/
+/references/
+docs/
 *.pdf
-firmware
 *.typ
+*.bak
+
+# Unused/Reference subdirectories
+/firmware/
+/ruckig-cpp/
+
+# Ignore specific temporary markdown files, but keep README.md and essential docs
+BOOTCAMP_PROJECT_1.md
+MID_SEM_REPORT.md
+PLANNING.md
+TASKS.md
+AGENTS.md
+CODE_WALKTHROUGH.md
+CONTEXT.md
+EXAMPLE.md
+HARDWARE_INTEGRATION.md
+ROADMAP_NDOF.md
+Ruckig_Explanation.md
+summarized-inputs.md
