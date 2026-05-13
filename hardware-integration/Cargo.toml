@@ -15,6 +15,7 @@ panic-probe = { version = "0.3", features = ["print-defmt"] }
 
 ruckig-rs = { path = "../" }
 libm = "0.2"
+mpu6050 = "0.1.6"
 
 [dependencies.stm32f4xx-hal]
 version = "0.23.0"
